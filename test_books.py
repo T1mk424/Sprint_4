@@ -1,0 +1,86 @@
+import pytest
+
+from books import BooksCollector
+
+class TestBooksCollector:
+
+    @pytest.fixture
+    def collect(self):
+        return BooksCollector()
+
+    def test_add_same_book_twice(self, collect):
+        collect.add_new_book('Преступление и наказание')
+        collect.add_new_book('Преступление и наказание')
+
+        assert len(collect.get_books_genre()) == 1
+
+    def test_add_book_with_41_symbols(self, collect):
+        name = 'T' * 41
+        collect.add_new_book(name)
+
+        assert name not in collect.get_books_genre()
+
+    def test_set_book_genre(self, collect):
+        collect.add_new_book('Преступление и наказание')
+        collect.set_book_genre('Преступление и наказание', 'Детективы')
+
+        assert collect.get_book_genre('Преступление и наказание') == 'Детективы'
+
+    def test_set_genre_for_unknown_book(self, collect):
+        collect.set_book_genre('Шерлок', 'Детективы')
+
+        assert collect.get_book_genre('Шерлок') is None
+
+    def test_get_book_genre(self, collect):
+        collect.add_new_book('Дракула')
+        collect.set_book_genre('Дракула', 'Ужасы')
+
+        assert collect.get_book_genre('Дракула') == 'Ужасы'
+
+    def test_get_genre_unknown_book(self, collect):
+        assert collect.get_book_genre('Нет книги') is None
+
+    def test_get_books_with_specific_genre(self, collect):
+        collect.add_new_book('Дракула')
+        collect.set_book_genre('Дракула', 'Ужасы')
+
+        assert collect.get_books_with_specific_genre('Ужасы') == ['Дракула']
+
+    def test_get_books_with_specific_genre_returns_empty_list(self, collect):
+        collect.add_new_book('Дракула')
+        collect.set_book_genre('Дракула', 'Ужасы')
+
+        assert collect.get_books_with_specific_genre('Фантастика') == []
+
+    def test_get_books_for_children(self, collect):
+        collect.add_new_book('Вий')
+        collect.set_book_genre('Вий', 'Ужасы')
+        collect.add_new_book('Незнайка на Луне')
+        collect.set_book_genre('Незнайка на Луне', 'Фантастика')
+
+        assert collect.get_books_for_children() == ['Незнайка на Луне']
+
+    def test_add_book_in_favorites(self, collect):
+        collect.add_new_book('Вий')
+        collect.add_book_in_favorites('Вий')
+
+        assert collect.get_list_of_favorites_books() == ['Вий']
+
+    def test_add_book_in_favorites_twice(self, collect):
+        collect.add_new_book('Вий')
+        collect.add_book_in_favorites('Вий')
+        collect.add_book_in_favorites('Вий')
+
+        assert collect.get_list_of_favorites_books() == ['Вий']
+
+    def test_delete_book_from_favorites(self, collect):
+        collect.add_new_book('Вий')
+        collect.add_book_in_favorites('Вий')
+        collect.delete_book_from_favorites('Вий')
+
+        assert collect.get_list_of_favorites_books() == []
+
+    def test_delete_unknown_book_from_favorites(self, collect):
+        collect.delete_book_from_favorites('Вий')
+
+        assert collect.get_list_of_favorites_books() == []
