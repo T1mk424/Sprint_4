@@ -4,21 +4,32 @@ from books import BooksCollector
 
 class TestBooksCollector:
 
-    @pytest.fixture
-    def collect(self):
-        return BooksCollector()
+    def test_add_new_book_adds_book(self, collect):
+        collect.add_new_book('Преступление и наказание')
+
+        assert collect.get_books_genre() == {'Преступление и наказание': ''}
 
     def test_add_same_book_twice(self, collect):
-        collect.add_new_book('Преступление и наказание')
-        collect.add_new_book('Преступление и наказание')
+            collect.add_new_book('Преступление и наказание')
+            collect.add_new_book('Преступление и наказание')
 
-        assert len(collect.get_books_genre()) == 1
+            assert len(collect.get_books_genre()) == 1
 
-    def test_add_book_with_41_symbols(self, collect):
-        name = 'T' * 41
+    @pytest.mark.parametrize(
+            'name, exp', 
+            [
+                ['', False],
+                ['T' * 40, True],
+                ['T' * 41, False],
+            ]
+    )
+    def test_add_book_with_name_length(self, collect, name, exp):
         collect.add_new_book(name)
 
-        assert name not in collect.get_books_genre()
+        if exp:
+            assert name in collect.get_books_genre()
+        else:
+            assert name not in collect.get_books_genre()
 
     def test_set_book_genre(self, collect):
         collect.add_new_book('Преступление и наказание')
@@ -52,6 +63,11 @@ class TestBooksCollector:
 
         assert collect.get_books_with_specific_genre('Фантастика') == []
 
+    def test_get_books_genre(self, collect):
+        collect.add_new_book('Дюна')
+
+        assert collect.get_books_genre() == {'Дюна': ''}
+
     def test_get_books_for_children(self, collect):
         collect.add_new_book('Вий')
         collect.set_book_genre('Вий', 'Ужасы')
@@ -84,3 +100,9 @@ class TestBooksCollector:
         collect.delete_book_from_favorites('Вий')
 
         assert collect.get_list_of_favorites_books() == []
+
+    def test_get_list_of_favorites_books(self, collect):
+        collect.add_new_book('Вий')
+        collect.add_book_in_favorites('Вий')
+
+        assert collect.get_list_of_favorites_books() == ['Вий']
