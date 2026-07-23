@@ -15,21 +15,21 @@ class TestBooksCollector:
 
             assert len(collect.get_books_genre()) == 1
 
-    @pytest.mark.parametrize(
-            'name, exp', 
-            [
-                ['', False],
-                ['T' * 40, True],
-                ['T' * 41, False],
-            ]
+    @pytest.mark.parametrize('name, exp',[
+            ('T' * 40, True),
+            ('T' * 20, True),
+            ('T', True),
+            ('Книга', True),
+            ('T' * 80, False),
+            ('T' * 41, False),
+            ('', False),
+    ]
+            
     )
     def test_add_book_with_name_length(self, collect, name, exp):
         collect.add_new_book(name)
-
-        if exp:
-            assert name in collect.get_books_genre()
-        else:
-            assert name not in collect.get_books_genre()
+        result = bool(collect.get_books_genre())
+        assert  result == exp
 
     def test_set_book_genre(self, collect):
         collect.add_new_book('Преступление и наказание')
